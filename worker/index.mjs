@@ -22,8 +22,16 @@ function certsFrom(env) {
 // Sin IP, sin campos del documento, sin serial. Si el binding no está (wrangler dev), no cuenta.
 const contar = (env, camino) => env.PASES?.writeDataPoint({ blobs: [camino], indexes: [camino] });
 
-const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
-const text = (msg, status) => new Response(msg, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+// _headers solo cubre los archivos estáticos: las respuestas de la API necesitan sus propias cabeceras.
+const SEGURIDAD = {
+  'X-Content-Type-Options': 'nosniff',
+  'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  'Referrer-Policy': 'no-referrer',
+  'Cross-Origin-Resource-Policy': 'same-origin',
+  'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+};
+const json = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...SEGURIDAD, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+const text = (msg, status) => new Response(msg, { status, headers: { ...SEGURIDAD, 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
 
 export default {
   async fetch(req, env) {
@@ -43,10 +51,13 @@ export default {
         const ip = req.headers.get('CF-Connecting-IP') || 'sin-ip';
         const allowed = env.SIGN_LIMITER ? (await env.SIGN_LIMITER.limit({ key: ip })).success : true;
         if (!allowed) return text('Demasiados pases seguidos, probá en unos segundos', 429);
+        // Se rechaza por Content-Length antes de leer nada; la comprobación sobre el texto cubre el resto.
+        if (Number(req.headers.get('Content-Length')) > 8192) return text('Body demasiado grande', 413);
         const raw = await req.text();
         if (raw.length > 8192) return text('Body demasiado grande', 413);
         let body;
         try { body = JSON.parse(raw); } catch { return text('Body no es JSON', 400); }
+        if (!body || typeof body !== 'object' || Array.isArray(body)) return text('Body no es un objeto', 400);
         const out = await signClientPass({ cfg, certs: certsFrom(env), assets: ASSETS, fields: body.fields, strips: body.strips });
         contar(env, 'sign');
         return json({

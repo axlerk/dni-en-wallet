@@ -57,7 +57,9 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   try {
     if (req.method === 'POST' && url.pathname === '/api/sign') {
-      const body = JSON.parse((await readBody(req, 8192)).toString('utf8'));
+      let body;
+      try { body = JSON.parse((await readBody(req, 8192)).toString('utf8')); } catch (e) { throw e.status ? e : Object.assign(new Error('Body no es JSON'), { status: 400 }); }
+      if (!body || typeof body !== 'object' || Array.isArray(body)) throw Object.assign(new Error('Body no es un objeto'), { status: 400 });
       const out = await signClientPass({ cfg, certs, assets: ASSETS, fields: body.fields, strips: body.strips });
       const payload = JSON.stringify({
         passJson: Buffer.from(out.passJson).toString('utf8'),

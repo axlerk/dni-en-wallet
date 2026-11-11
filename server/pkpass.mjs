@@ -129,10 +129,34 @@ export async function signManifest(manifestBytes, { wwdrPem, signerCertPem, sign
 const STRIP_FILES = ['strip.png', 'strip@2x.png', 'strip@3x.png'];
 const isSha1 = (h) => typeof h === 'string' && /^[0-9a-f]{40}$/.test(h);
 
+// Lista blanca de campos: el texto va a un pase firmado con nuestro certificado, así que cada campo tiene que
+// parecerse a lo que dice un DNI (números, letras, fechas). Se valida el valor ya limpio (clean). El texto del
+// código leído (`raw`) queda libre a propósito: un QR desconocido se guarda tal cual (ver app.js, «no tiene el
+// formato conocido») y solo viaja como mensaje del código de barras, hasta 400 caracteres.
+const NOMBRE = /^[\p{L}\p{M}][\p{L}\p{M} '’.\-]*$/u;
+const FIELD_RULES = {
+  apellido: NOMBRE, nombres: NOMBRE,
+  dni: /^\d{1,10}$/,
+  sexo: /^[MFX]?$/,
+  ejemplar: /^[A-Za-z]?$/,
+  // La fecha puede estar a medio escribir (el formulario no lo impide), así que se valida la forma, no que esté completa.
+  nacimiento: /^[\d/]{0,10}$/, emision: /^[\d/]{0,10}$/, vencimiento: /^[\d/]{0,10}$/,
+  tramite: /^[0-9A-Za-z .\-]{0,20}$/,
+  cuil: /^[\d-]{0,15}$/,
+  nacionalidad: /^([\p{L}\p{M}][\p{L}\p{M} '’.\-]*)?$/u,
+};
+function validateFields(fields) {
+  for (const [key, re] of Object.entries(FIELD_RULES)) {
+    if (!re.test(clean(fields[key], key === 'nacionalidad' ? 40 : 80))) throw Object.assign(new Error(`Campo inválido: ${key}`), { status: 400 });
+  }
+  if (![undefined, null, '', 'qr', 'pdf417'].includes(fields.codeFormat)) throw Object.assign(new Error('Campo inválido: codeFormat'), { status: 400 });
+}
+
 export async function signClientPass({ cfg, certs, assets, fields, strips }) {
   if (!certs) throw Object.assign(new Error('Faltan certificados'), { status: 503 });
-  if (!fields || typeof fields !== 'object') throw Object.assign(new Error('Faltan los campos'), { status: 400 });
+  if (!fields || typeof fields !== 'object' || Array.isArray(fields)) throw Object.assign(new Error('Faltan los campos'), { status: 400 });
   if (!clean(fields.apellido) || !clean(fields.nombres) || !clean(fields.dni)) throw Object.assign(new Error('apellido, nombres y dni son obligatorios'), { status: 400 });
+  validateFields(fields);
   if (!strips || typeof strips !== 'object') throw Object.assign(new Error('Faltan los hashes del strip'), { status: 400 });
   const names = Object.keys(strips);
   if (names.length !== STRIP_FILES.length || !names.every((n) => STRIP_FILES.includes(n)) || !Object.values(strips).every(isSha1)) {
