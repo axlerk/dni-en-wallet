@@ -10,3 +10,10 @@
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
   # Todo es propio: no hay CDN, ni fuentes externas, ni analítica. blob:/data: son para la cámara y los canvas.
   Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'; object-src 'none'
+
+# Archivos que casi nunca cambian: un día de cache evita la revalidación en cada visita.
+# El resto (html, js, css) sigue con la revalidación por defecto de Workers Static Assets porque no lleva hash en el nombre.
+/icons/*
+  Cache-Control: public, max-age=86400
+/vendor/*
+  Cache-Control: public, max-age=86400
