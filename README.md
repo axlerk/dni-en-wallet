@@ -55,8 +55,7 @@ public/                 la PWA entera, y lo que también usa el servidor:
   icons/                mark.svg es el icono del DNI: la página lo pinta como máscara CSS y de ahí salen los PNG
   vendor/               ZXing, copiado por `npm run vendor` (no entra en git)
 server/pkpass.mjs       firma PKCS#7 sobre WebCrypto, sin dependencias
-server/index.mjs        servidor local: estáticos + /api/sign + /api/health
-worker/index.mjs        el mismo endpoint en Cloudflare Workers
+worker/index.mjs        Cloudflare Worker: /api/sign y /api/health
 certs/                  wwdr.pem, signerCert.pem, signerKey.pem (no entran en git)
 ```
 
@@ -64,11 +63,10 @@ certs/                  wwdr.pem, signerCert.pem, signerKey.pem (no entran en gi
 
 ```bash
 npm install            # ZXing y wrangler; copia ZXing a public/vendor
-cp .env.example .env   # y completarlo
-npm start              # http://localhost:8787
+npm start              # wrangler dev, http://localhost:8787
 ```
 
-Sin certificados el servidor arranca igual, la PWA funciona completa y la firma responde 503. `GET /api/health` dice si la firma está lista.
+Para firmar en local, los tres certificados van en `.dev.vars` (no entra en git) como `WWDR_PEM_B64`, `SIGNER_CERT_PEM_B64` y `SIGNER_KEY_PEM_B64` (`base64 -i certs/wwdr.pem | tr -d '\n'`). Sin certificados el Worker arranca igual, la PWA funciona completa y la firma responde 503. `GET /api/health` dice si la firma está lista.
 
 Para probar desde el teléfono hace falta **HTTPS**: un túnel temporal (`cloudflared tunnel --url http://localhost:8787`) o el sitio desplegado.
 
@@ -92,7 +90,7 @@ Hace falta una cuenta de Apple Developer.
    openssl x509 -inform der -in AppleWWDRCAG4.cer -out certs/wwdr.pem
    ```
 
-El servidor lee los certificados de `CERT_DIR` o de las variables `WWDR_PEM_B64`, `SIGNER_CERT_PEM_B64` y `SIGNER_KEY_PEM_B64`, que tienen prioridad y sirven para un hosting sin disco.
+El Worker lee los certificados de las variables `WWDR_PEM_B64`, `SIGNER_CERT_PEM_B64` y `SIGNER_KEY_PEM_B64`: en producción son secrets (`npm run secrets` los carga desde `certs/`), en local van en `.dev.vars`.
 
 ## Despliegue
 

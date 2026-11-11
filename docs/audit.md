@@ -173,3 +173,29 @@ was exercised with 13 synthetic cases only. Before the deploy, sign passes from
 real scans of each code format the parser knows (PDF417 of the 2012+ card, the
 older card, the Mi Argentina QR): a date or trámite value in a shape the regexes
 do not expect would now return 400 where it used to produce a pass.
+
+## Origin required, unused server removed (owner's decision, 2026-11-11)
+
+Closes two items of section 6.
+
+- `POST /api/sign` now answers 403 unless `Origin` equals the Worker's own
+  origin. Before, a request with no `Origin` header was accepted. This does not
+  stop a client that forges the header (curl); it stops other sites from using
+  the signer through a visitor's browser, and bare scripted requests.
+  Checked under `wrangler dev --port 8788`: no `Origin` -> 403, `Origin:
+  https://evil.example` -> 403, `Origin: http://localhost:8788` -> past the gate
+  (400 "Faltan los hashes del strip" for the deliberately incomplete test body);
+  a `fetch('/api/sign', {method: 'POST'})` from the page in Chromium (Claude
+  desktop browser pane) also passes the gate, so the browser does send `Origin`
+  on a same-origin POST. Not checked: Safari on iOS, the browser the tool is
+  made for; that browsers send `Origin` on every same-origin POST is recalled
+  from the Fetch standard, observed here in Chromium only. Check one real pass
+  on an iPhone after the deploy.
+- `server/index.mjs`, `Dockerfile`, `.dockerignore` and `.env.example` are
+  deleted: production never used them and they had none of the Worker's
+  protections. `server/pkpass.mjs` stays, the Worker imports it. `npm start`
+  now runs `wrangler dev`; local certificates go in `.dev.vars`.
+- `wrangler.toml` gains `preview_urls = false` (the project checklist asks for
+  it; takes effect on the next deploy).
+
+Still open: the free `raw` barcode text (up to 400 characters), by decision.

@@ -43,10 +43,10 @@ export default {
       }
       // El teléfono arma el pase entero; acá solo entran los campos del formulario y los hashes del strip, nunca la imagen.
       if (req.method === 'POST' && url.pathname === '/api/sign') {
-        // Solo desde nuestra propia página: no frena a curl, pero sí evita que otro sitio use el firmador
-        // desde el navegador de un visitante.
-        const origin = req.headers.get('Origin');
-        if (origin && origin !== url.origin) return text('Origen no permitido', 403);
+        // Solo desde nuestra propia página: el navegador manda Origin en todo POST hecho con fetch, así que se
+        // exige y tiene que ser el nuestro. No frena a quien lo falsifique con curl; sí evita que otro sitio use
+        // el firmador desde el navegador de un visitante, y que un pedido sin Origin pase sin más.
+        if (req.headers.get('Origin') !== url.origin) return text('Origen no permitido', 403);
         // Freno por IP. Si el binding no está (wrangler dev viejo), seguimos: no es una barrera de seguridad.
         const ip = req.headers.get('CF-Connecting-IP') || 'sin-ip';
         const allowed = env.SIGN_LIMITER ? (await env.SIGN_LIMITER.limit({ key: ip })).success : true;
