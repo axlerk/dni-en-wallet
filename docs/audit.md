@@ -148,6 +148,15 @@ The switch is a zone setting in the Cloudflare dashboard (Web Analytics,
 automatic setup), not in this repository, and it is the owner's decision; it
 was not changed.
 
+### Decision and change (owner, 2026-11-11)
+
+The owner chose to allow the beacon rather than turn the injection off. The CSP
+now carries `script-src ... https://static.cloudflareinsights.com` and
+`connect-src ... https://cloudflareinsights.com`, the same two entries flightlog
+already had (its console shows no CSP error with them, checked 2026-11-11). The analytics script sees the page URL and timing, not the form: the form data still goes only to `POST /api/sign`.
+Not verified: the beacon loading on this site, which can only be seen after a
+deploy, because the tag is injected at Cloudflare's edge and never locally.
+
 ## Rendering, checked in a browser (parent session, 2026-11-11)
 
 Live site, production build before this audit's commits, Chromium in the
