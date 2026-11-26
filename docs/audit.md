@@ -199,3 +199,43 @@ Closes two items of section 6.
   it; takes effect on the next deploy).
 
 Still open: the free `raw` barcode text (up to 400 characters), by decision.
+
+## Redesign and the pre-deploy signing check (2026-11-26)
+
+Scope: the four commits of 2026-11-26 (the studio's board design, the pass preview laid out from a Wallet
+screenshot, the two-sides strip, the retake icon) on top of the six commits of 2026-11-11, which had not been
+deployed. All ten were pushed together on the owner's word after the checks below.
+
+**Signing, by code format.** Under `wrangler dev` (the Worker with the field whitelist and the Origin gate,
+local certificates from `.dev.vars`), in Chromium (Claude desktop browser pane), through the page itself: a
+synthetic front photo, the payload pasted into "Código leído" (the form parses it on `change`), then the
+"Agregar a Apple Wallet" button, with `fetch` wrapped to record the `POST /api/sign` answer and stop before the
+download. Six cases, six times 200 with `passJson, manifest, signature, serial`:
+
+| Case | What it stresses | Result |
+|---|---|---|
+| PDF417 2012+, 9 fields | apostrophe and accents in the names, CUIL rebuilt from the 3-digit tail | 200 |
+| PDF417 2009-12, 17 fields | DNI padded with spaces, nacionalidad and vencimiento from the code | 200 |
+| QR 2026, the 7 fields the app keeps | DD/MM/AA dates expanded to four-digit years, 11-digit trámite, sexo picked by hand | 200 |
+| 9 fields with numeric sexo (`2`) | ISO 5218 mapped to F before it is sent | 200 |
+| Typed by hand, no code | mixed-case name with apostrophe, hyphen and a full stop, DNI typed with dots (the form strips them), a half-typed date, trámite with spaces and a hyphen, sexo X | 200 |
+| Unrecognised code text | opaque payload kept verbatim in `raw`, three fields typed | 200 |
+
+All data is synthetic, in the unassigned 95-99 million range. **This is not the check the section "Before
+deploying 0738a5d" asks for**: the payloads were written from the layouts in the parser, not read off real
+cards, so a field shape that only real documents have is still untested. The old-format sample in particular is
+a reconstruction. Not checked: Safari on iOS, a real scan, the Wallet sheet.
+
+**Rendering.** 320, 375 and 1280 px, light and dark, empty and filled: `scrollWidth` equals the viewport at
+each width; no console errors under the CSP from `_headers`. Text contrast, computed (WCAG ratio): status text
+on `--surface-2` light 5.5 / 5.7 / 5.3 (good / warn / bad), dark 8.2 / 8.1 / 6.8; white on the accent fill 8.2
+light, 6.3 dark; the notice on `--dni` 5.9 light, 5.4 dark; the disabled action 4.8 light, 6.4 dark. Keyboard
+focus order was not walked.
+
+**First load.** Three font files are new: Onest latin 400, 500 and 700, 14,748 + 15,348 + 15,488 = 45,584 B
+of woff2, served from `/vendor/` on the same origin (cached a day, precached by the service worker); 700 and
+400 are preloaded. `styles.css` went from 15,067 to 23,674 B and `app.js` from 52,218 to 57,111 B, uncompressed.
+Request count and transfer size on the live site were not measured.
+
+**Stack.** `@fontsource/onest` is a dev dependency used only by `scripts/vendor.mjs` to copy those three
+files; nothing of it runs in the page. The reason is the studio's design system, which sets everything in Onest.
