@@ -6,7 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>DNI en Wallet</title>
   <meta name="description" content="Armá una copia de referencia de tu DNI como pase de Apple Wallet. Sin validez oficial.">
-  <meta name="theme-color" content="#74acdf">
+  <meta name="theme-color" content="#eef0f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
 
   <!-- PWA / iOS home screen -->
   <link rel="manifest" href="manifest.webmanifest">
@@ -17,6 +18,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="DNI en Wallet">
 
+  <!-- Las dos pesas que se ven arriba de todo; la 500 llega con el CSS. -->
+  <link rel="preload" href="vendor/onest-latin-700.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="vendor/onest-latin-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <!-- app.js importa estos tres módulos: sin el preload el navegador los descubre recién al ejecutar app.js (una ida y vuelta más). -->
   <link rel="modulepreload" href="app.js">
@@ -27,14 +31,13 @@
 <body>
   <!-- Tirar hacia abajo para actualizar: en modo pantalla de inicio no hay barra del navegador y el gesto nativo no existe -->
   <div class="ptr" id="ptr" aria-hidden="true"><span class="ptr-ico"></span><span class="ptr-txt" id="ptrTxt">Tirá para actualizar</span></div>
+  <!-- La primera fila del tablero: la marca en una baldosa oscura y el aviso en el celeste del pase -->
   <header class="top">
-    <div class="brand">
+    <div class="tile tile--solid brand">
       <span class="mark" aria-hidden="true"></span>
-      <div>
-        <h1>DNI en Wallet</h1>
-        <p class="sub">Copia de referencia · <b>sin validez oficial</b></p>
-      </div>
+      <h1>DNI en Wallet</h1>
     </div>
+    <p class="tile tile--dni notice"><span>Copia de referencia</span> <b>sin validez oficial</b></p>
   </header>
 
   <main class="wrap">
@@ -150,11 +153,14 @@
       <li><b>Lo que ve Cloudflare,</b> que aloja el sitio: los datos técnicos de cada request (fecha, IP, ruta, estado), como cualquier servidor. El contenido no se almacena.</li>
       <li><b>Nunca buscamos datos por número:</b> todo sale del documento que tenés en la mano.</li>
     </ul>
-    <p class="fine">El código es abierto y el sitio se publica desde ese mismo repositorio:
+    <p class="tile repo">El código es abierto y el sitio se publica desde ese mismo repositorio:
       <a href="https://github.com/axlerk/dni-en-wallet" rel="noopener">github.com/axlerk/dni-en-wallet</a>.</p>
   </section>
 
-  <footer class="foot">Copia de referencia sin validez oficial. No reemplaza al DNI ni al DNI Digital de Mi Argentina.</footer>
+  <footer class="foot">
+    <p class="tile">Copia de referencia sin validez oficial. No reemplaza al DNI ni al DNI Digital de Mi Argentina.</p>
+    <a class="tile tile--solid" href="https://onegoodman.studio" rel="noopener">OneGoodMan.studio <span class="arrow" aria-hidden="true"></span></a>
+  </footer>
 
   <!-- Cámara en vivo con marco guía: el recorte del marco es exactamente lo que va al pase -->
   <div class="cam" id="cam" hidden role="dialog" aria-modal="true" aria-label="Cámara">

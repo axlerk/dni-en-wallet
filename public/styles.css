@@ -1,135 +1,190 @@
+/* El tablero de onegoodman.studio (su global.css): una sola familia, Onest, en tres pesas; fondo gris frío
+   con baldosas llenas encima; sin etiquetas en mono, sin sombras, sin filetes ni cajas con borde.
+   Las fuentes salen de public/vendor/ (npm run vendor): son del propio dominio, no de un tercero. */
+@font-face{font-family:Onest;font-style:normal;font-display:swap;font-weight:400;src:url(vendor/onest-latin-400.woff2) format("woff2")}
+@font-face{font-family:Onest;font-style:normal;font-display:swap;font-weight:500;src:url(vendor/onest-latin-500.woff2) format("woff2")}
+@font-face{font-family:Onest;font-style:normal;font-display:swap;font-weight:700;src:url(vendor/onest-latin-700.woff2) format("woff2")}
+
 :root{
-  --bg:#faf7f2; --panel:#fff; --panel-2:#f3efe7;
-  --ink:#18140f; --ink-2:#5c5750; --ink-3:#8c8781;
-  --line:#e6e0d5; --accent:#b45309; --accent-soft:#fdecc8;
-  --good:#2f855a; --warn:#b7791f; --bad:#c53030;
-  --shadow:0 1px 2px rgba(24,20,15,.06),0 12px 30px -16px rgba(24,20,15,.35);
-  --mono:ui-monospace,"SF Mono",Menlo,monospace;
-  --mark-bg:rgba(24,20,15,.05); --mark-border:rgba(24,20,15,.12);
+  /* Los valores son los del estudio. --good/--warn/--bad son propios de esta página: texto sobre --surface-2. */
+  --bg:#eef0f3; --surface:#e2e5ea; --surface-2:#d5d9e0;
+  --ink:#0b0c0e; --muted:#545b67;
+  --solid:#0b0c0e; --solid-ink:#f4f5f7;
+  --accent:#1f2de6; --accent-fill:#1f2de6; --accent-ink:#fff;
+  --dni:#6c8dcb; --dni-ink:#0b0c0e;
+  --good:#0b5f33; --warn:#7a4200; --bad:#a51c16;
+  --font:Onest,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --gap:8px; --edge:16px; --pad:clamp(16px,1.8vw,24px); --radius:8px; --radius-sm:6px;
 }
 @media (prefers-color-scheme:dark){:root{
-  --bg:#0d0c0b; --panel:#161513; --panel-2:#0f0e0c;
-  --ink:#f3eee5; --ink-2:#a8a29b; --ink-3:#6f6a63;
-  --line:#2a2724; --accent:#f59e0b; --accent-soft:#2a1d09;
-  --good:#5fbf77; --warn:#e0a458; --bad:#e2685f;
-  --shadow:0 1px 2px rgba(0,0,0,.5),0 16px 40px -20px rgba(0,0,0,.8);
-  --mark-bg:rgba(255,255,255,.08); --mark-border:rgba(255,255,255,.14);
+  --bg:#0b0c0e; --surface:#16181c; --surface-2:#21242b;
+  --ink:#eef0f3; --muted:#a0a7b3;
+  --solid:#2b2f37; --solid-ink:#f4f5f7;
+  --accent:#8b94ff; --accent-fill:#3a46f0;
+  --dni:#4d6aa6; --dni-ink:#fff;
+  --good:#6fd08c; --warn:#e9b25c; --bad:#ff8a80;
 }}
+@media (max-width:760px){:root{--gap:6px}}
+
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:env(safe-area-inset-bottom);touch-action:manipulation}
-h1,h2{margin:0;letter-spacing:-.01em}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+/* Los únicos márgenes de la página: la cabecera, las baldosas y el pie viven adentro. */
+body{margin:0 auto;max-width:calc(608px + 2*var(--edge));min-height:100dvh;display:flex;flex-direction:column;gap:var(--gap);
+  padding:calc(var(--edge) + env(safe-area-inset-top)) var(--edge) calc(var(--edge) + env(safe-area-inset-bottom));
+  background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-font-smoothing:antialiased;touch-action:manipulation}
+h1,h2{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.1;text-wrap:balance}
+p{margin:0}
 b{font-weight:700}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--ring,var(--accent));outline-offset:2px}
+::selection{background:var(--accent-fill);color:var(--accent-ink)}
 
-.top{padding:calc(14px + env(safe-area-inset-top)) 18px 14px;background:var(--bg);border-bottom:1px solid var(--line);color:var(--ink)}
-.brand{display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto}
-.brand h1{font-size:20px;font-weight:800}
-.brand .sub{margin:0;font-size:12.5px;color:var(--ink-2)}
-.brand .sub b{color:var(--accent)}
+/* ---- baldosas ---- */
+.tile{background:var(--surface);border-radius:var(--radius);padding:var(--pad);min-width:0}
+/* El anillo de foco es el acento sobre el fondo y la tinta propia sobre una baldosa llena. */
+.tile--solid{background:var(--solid);color:var(--solid-ink);--ring:var(--solid-ink)}
+.tile--dni{background:var(--dni);color:var(--dni-ink);--ring:var(--dni-ink)}
+/* La flecha de un enlace que lleva a otro lado, dibujada y no tipeada: toma el color del texto. */
+.arrow{display:inline-block;flex:none;width:.85em;height:.85em;vertical-align:-.08em;background:currentColor;transition:transform .15s ease;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 6l6 6-6 6'/%3E%3C/svg%3E") center/contain no-repeat}
+a:hover .arrow{transform:translateX(4px)}
+
+/* ---- cabecera: la primera fila del tablero ---- */
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);grid-auto-rows:minmax(56px,auto);gap:var(--gap)}
+.top .tile{display:flex;padding:8px 14px}
+.brand{align-items:center;gap:10px}
+.brand h1{font-size:17px;letter-spacing:-.02em;white-space:nowrap}
+.notice{flex-direction:column;justify-content:center;font-size:14px;line-height:1.25}
+/* El icono es un SVG (icons/mark.svg) usado como máscara: una sola fuente para la página y para los PNG del teléfono,
+   y el color lo pone el CSS, así el mismo glifo sirve arriba y en el pase. */
+.mark{width:26px;height:26px;flex:none;position:relative}
+.mark::before{content:"";position:absolute;inset:0;background:currentColor;
+  -webkit-mask:url(icons/mark.svg) center/100% no-repeat;mask:url(icons/mark.svg) center/100% no-repeat}
+
+/* En un teléfono angosto el aviso no entra al lado de la marca: baja a su propia fila. */
+@media (max-width:350px){.top{grid-template-columns:1fr;grid-auto-rows:auto}.top .tile{min-height:48px}.notice{flex-direction:row;justify-content:flex-start;align-items:center;gap:.35em}}
+
 /* Tirar para actualizar */
 .ptr{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;justify-content:center;gap:8px;
-  height:56px;margin-top:-56px;font-size:13px;font-weight:600;color:var(--ink);background:var(--panel);border-bottom:1px solid var(--line);
+  height:56px;margin-top:-56px;font-size:14px;font-weight:500;color:var(--solid-ink);background:var(--solid);
   padding-top:env(safe-area-inset-top);pointer-events:none}
 .ptr-ico{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;transition:transform .15s}
 .ptr.ready .ptr-ico{transform:rotate(180deg)}
 .ptr.spin .ptr-ico{animation:spin .8s linear infinite}
-/* El icono es un SVG (icons/mark.svg) usado como máscara: una sola fuente para la página y para los PNG del teléfono,
-   y el color lo pone el CSS, así el mismo glifo sirve en dorado arriba y en el pase. */
-.mark{width:34px;height:34px;border-radius:9px;background:var(--mark-bg);border:1px solid var(--mark-border);flex:none;position:relative}
-.mark::before{content:"";position:absolute;inset:0;background:var(--accent);
-  -webkit-mask:url(icons/mark.svg) center/62% no-repeat;mask:url(icons/mark.svg) center/62% no-repeat}
-.mark.sm{width:26px;height:26px;border-radius:6px}
 
-.wrap{max-width:560px;margin:0 auto;padding:18px 18px 30px;display:flex;flex-direction:column;gap:22px}
-.step{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:var(--shadow)}
-.step-h{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-.step-h h2{font-size:17px;font-weight:700}
-.step-h .n{width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:13px;display:grid;place-items:center;flex:none;font-variant-numeric:tabular-nums}
-.hint{margin:0 0 12px;color:var(--ink-2);font-size:14px}
-.step-h .toggle{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;white-space:nowrap}
-.step-h .toggle input{width:17px;height:17px;accent-color:var(--accent);margin:0}
+/* ---- pasos ---- */
+.wrap{display:flex;flex-direction:column;gap:var(--gap)}
+.step{background:var(--surface);border-radius:var(--radius);padding:var(--pad);min-width:0}
+.step-h{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.step-h h2{font-size:22px}
+.step-h .n{width:28px;height:28px;border-radius:var(--radius-sm);background:var(--solid);color:var(--solid-ink);font-weight:700;font-size:15px;display:grid;place-items:center;flex:none;font-variant-numeric:tabular-nums}
+.hint{margin:0 0 12px;color:var(--muted);font-size:15px;text-wrap:pretty}
+.step-h .toggle{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap;min-height:28px}
+.step-h .toggle input{width:18px;height:18px;accent-color:var(--accent-fill);margin:0}
 /* El paso "Dorso" nunca se esconde: es opcional, no condicional. Lo único que cambia es el texto,
    y `.needs-back` lo pone el script para el caso que el CSS no puede saber: el frente no traía código. */
-.step-h .opt{margin-left:auto;font:11px/1 var(--mono);font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:4px 8px}
+.step-h .opt{margin-left:auto;font-size:14px;font-weight:500;color:var(--muted)}
 #step-back.needs-back #backOpt,
 #step-back.needs-back #backHintOpt,
 #step-back:not(.needs-back) #backHintNeed{display:none}
 /* El checkbox vive en la vista previa y solo tiene sentido cuando hay dorso que mostrar. */
 .wrap:not(:has(#backCanvas:not([hidden]))) #step-pass .toggle{display:none}
 
+/* ---- botones: una baldosa chica, llena, con las mismas esquinas ---- */
+.btn,.capture-cta,.capture-alt,.cta{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:10px 18px;border:0;border-radius:var(--radius);
+  font:inherit;font-weight:500;line-height:1.2;text-decoration:none;cursor:pointer;transition:background-color .12s ease;-webkit-tap-highlight-color:transparent}
+.capture-cta{background:var(--solid);color:var(--solid-ink)}
+.capture-cta:hover{background:var(--accent-fill);color:var(--accent-ink)}
+/* La acción de la página va en el acento, como la baldosa de acción del estudio: en oscuro una baldosa
+   grafito se confundía con el botón deshabilitado. */
+.cta{background:var(--accent-fill);color:var(--accent-ink);--ring:var(--ink)}
+.cta:hover:not(:disabled){background:color-mix(in srgb,var(--accent-fill) 86%,#000)}
+
 /* Marco de captura con la proporción real de la tarjeta (ID-1, 85.6×54): lo que entra al marco entra entero al pase */
-.capture{display:grid;place-items:center;position:relative;aspect-ratio:85.6/54;width:100%;border:2px dashed var(--line);border-radius:12px;background:var(--panel-2);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.capture{display:grid;place-items:center;position:relative;aspect-ratio:85.6/54;width:100%;border-radius:var(--radius);background:var(--bg);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
 /* "Ya hay foto" lo dice el canvas visible; no hace falta que el script ponga una clase. */
-.capture:has(canvas:not([hidden])){border-style:solid;cursor:grab}
+.capture:has(canvas:not([hidden])){cursor:grab}
 .capture:has(canvas:not([hidden])):active{cursor:grabbing}
 .capture canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none}
-.capture-hint{display:none;position:absolute;top:8px;left:8px;z-index:1;font-size:11px;font-weight:600;padding:4px 9px;border-radius:999px;background:rgba(0,0,0,.55);color:#fff;pointer-events:none;backdrop-filter:blur(6px)}
+.capture-hint{display:none;position:absolute;top:8px;left:8px;z-index:1;font-size:13px;font-weight:500;padding:5px 9px;border-radius:var(--radius-sm);background:#0b0c0e;color:#f4f5f7;pointer-events:none}
 .capture:has(canvas:not([hidden])) .capture-hint{display:block}
-.capture-actions{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:8px}
-.capture:has(canvas:not([hidden])) .capture-actions{align-self:end;flex-direction:row;margin-bottom:10px}
-.capture-cta{font:inherit;font-weight:600;color:var(--ink);background:var(--panel);padding:10px 14px;border-radius:999px;border:1px solid var(--line);font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.capture-actions{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:var(--gap)}
+.capture:has(canvas:not([hidden])) .capture-actions{align-self:end;flex-direction:row;margin-bottom:8px}
 /* Cámara antes de la foto, flecha de repetir después: el estado ya está en el DOM, no hace falta tocarlo desde el script */
-.capture-cta::before{content:"";width:17px;height:17px;flex:none;background:currentColor;
+.capture-cta::before{content:"";width:18px;height:18px;flex:none;background:currentColor;
   -webkit-mask:url(icons/camera.svg) center/contain no-repeat;mask:url(icons/camera.svg) center/contain no-repeat}
 .capture:has(canvas:not([hidden])) .capture-cta::before{-webkit-mask-image:url(icons/retake.svg);mask-image:url(icons/retake.svg);width:15px;height:15px}
-.capture-alt{font-size:13px;color:var(--ink-2);text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:4px 8px}
-.capture:has(canvas:not([hidden])) .capture-cta{font-size:13px;padding:7px 12px;opacity:.95}
-.capture:has(canvas:not([hidden])) .capture-alt{background:var(--panel);border-radius:999px;border:1px solid var(--line);text-decoration:none;padding:7px 12px;font-size:13px;opacity:.95}
+.capture-alt{background:var(--surface);color:var(--ink)}
+.capture-alt:hover{background:var(--surface-2)}
+/* Sobre la foto los dos botones se achican y van siempre en claro y oscuro fijos: el fondo es la foto, no el tema. */
+.capture:has(canvas:not([hidden])) :is(.capture-cta,.capture-alt){min-height:40px;padding:8px 14px;font-size:14px}
+.capture:has(canvas:not([hidden])) .capture-cta{background:#0b0c0e;color:#f4f5f7}
+.capture:has(canvas:not([hidden])) .capture-alt{background:#f4f5f7;color:#0b0c0e}
+.capture:has(canvas:not([hidden])) .capture-cta:hover{background:var(--accent-fill);color:var(--accent-ink)}
 
 /* ---- cámara en vivo ---- */
 .cam{position:fixed;inset:0;z-index:50;background:#000;display:grid;grid-template-rows:1fr auto;touch-action:none}
 .cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .cam-guide{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:min(92vw,720px);aspect-ratio:85.6/54;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.55);pointer-events:none}
 .cam-guide::before{content:"";position:absolute;inset:6%;border:1px dashed rgba(255,255,255,.45);border-radius:6px}
-.cam-tip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:600;color:#fff;background:rgba(0,0,0,.5);padding:6px 12px;border-radius:999px}
+.cam-tip{position:absolute;left:50%;bottom:calc(100% + 12px);transform:translateX(-50%);white-space:nowrap;font-size:14px;font-weight:500;color:#f4f5f7;background:#0b0c0e;padding:7px 12px;border-radius:var(--radius-sm)}
 .cam-bar{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 24px calc(22px + env(safe-area-inset-bottom));gap:12px}
-.cam-btn{font:inherit;font-size:15px;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:10px 16px;cursor:pointer;justify-self:center}
-.cam-shutter{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box;cursor:pointer;justify-self:center}
+.cam-btn{font:inherit;font-weight:500;color:#f4f5f7;background:#2b2f37;border:0;border-radius:var(--radius);min-height:48px;padding:10px 18px;cursor:pointer;justify-self:center;--ring:#fff}
+.cam-shutter{width:72px;height:72px;border-radius:50%;background:#fff;border:5px solid rgba(255,255,255,.4);background-clip:padding-box;cursor:pointer;justify-self:center;--ring:#fff}
 .cam-shutter:active{transform:scale(.94)}
 body.cam-open{overflow:hidden}
 
-.status{margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:var(--panel-2);border:1px solid var(--line);color:var(--ink-2)}
-.status.ok{border-color:color-mix(in srgb,var(--good) 45%,var(--line));color:var(--good)}
-.status.warn{border-color:color-mix(in srgb,var(--warn) 45%,var(--line));color:var(--warn)}
-.status.bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line));color:var(--bad)}
+/* Un estado es una baldosa de un tono más, con el color en el texto. */
+.status{margin-top:var(--gap);padding:12px 14px;border-radius:var(--radius);font-size:15px;font-weight:500;background:var(--surface-2);color:var(--ink)}
+.status.ok{color:var(--good)}
+.status.warn{color:var(--warn)}
+.status.bad{color:var(--bad)}
 .status.busy::before{content:"";display:inline-block;width:11px;height:11px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;margin-right:8px;vertical-align:-1px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.status.busy::before{animation:none}}
+@media (prefers-reduced-motion:reduce){.status.busy::before,.ptr.spin .ptr-ico{animation:none}}
 
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.f{display:flex;flex-direction:column;gap:4px}
+/* ---- formulario ---- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px var(--gap)}
+.f{display:flex;flex-direction:column;gap:5px;min-width:0}
 .f.span2{grid-column:1/-1}
-.f span{font:11px/1 var(--mono);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3)}
-.f input,.f textarea,.f select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2);color:var(--ink);width:100%}
+.f span{font-size:14px;font-weight:500;line-height:1.2;color:var(--muted)}
+/* Los campos se hunden hasta el fondo de la página: llenos, sin borde. */
+.f input,.f textarea,.f select{font:inherit;font-size:16px;min-height:48px;padding:11px 12px;border:0;border-radius:var(--radius);background:var(--bg);color:var(--ink);width:100%}
+.f input::placeholder{color:var(--muted);opacity:1}
 .f select{appearance:none;-webkit-appearance:none;cursor:pointer;
-  background-image:linear-gradient(45deg,transparent 50%,var(--ink-3) 50%),linear-gradient(135deg,var(--ink-3) 50%,transparent 50%);
-  background-position:calc(100% - 17px) 20px,calc(100% - 12px) 20px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
-.f textarea{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;resize:vertical}
-.f input:focus,.f textarea:focus,.f select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
-.f input[aria-invalid="true"]{border-color:var(--bad)}
-.f input[aria-invalid="true"]:focus{outline-color:var(--bad)}
-.f .err,.f .note{font-family:-apple-system,system-ui,sans-serif;font-size:11.5px;font-weight:600;letter-spacing:0;text-transform:none}
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:calc(100% - 17px) 21px,calc(100% - 12px) 21px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:34px}
+/* El código leído es dato mostrado como dato: el único lugar con mono fuera del pase. */
+.f textarea{font-family:var(--mono);font-size:13px;resize:vertical}
+.f input:focus,.f textarea:focus,.f select:focus{outline:3px solid var(--accent);outline-offset:0}
+.f input[aria-invalid="true"]{outline:2px solid var(--bad);outline-offset:0}
+.f input[aria-invalid="true"]:focus{outline-width:3px}
+.f .err,.f .note{font-size:13px;font-weight:400;line-height:1.3}
 .f .err{color:var(--bad)}
-.f .note{color:var(--ink-3)}
 
 /* ---- pass preview (storeCard style) ---- */
-/* Celeste de la bandera + logo en blanco, igual que el pase firmado */
+/* Celeste de la bandera + logo en amarillo, igual que el pase firmado. Acá no rige el tablero: la tarjeta imita a Wallet,
+   con la tipografía del sistema y sus propias esquinas. */
 /* 375pt es el ancho real del pase: el tamaño @1x que Apple documenta para la strip, que va de borde a borde */
 .pass{--pass-bg:#74acdf;--pass-ink:#fff;--pass-label:#e2f0fa;--pass-accent:#f6b40e;--pass-ink-2:rgba(255,255,255,.72);
-  max-width:375px;border-radius:13px;overflow:hidden;background:radial-gradient(120% 80% at 85% -10%,rgba(255,255,255,.22),transparent 62%),linear-gradient(168deg,#7fb3e2,#6aa3d4);color:var(--pass-ink);box-shadow:var(--shadow);margin:20px auto 28px}
+  font-family:-apple-system,system-ui,sans-serif;line-height:1.5;
+  max-width:375px;border-radius:13px;overflow:hidden;background:radial-gradient(120% 80% at 85% -10%,rgba(255,255,255,.22),transparent 62%),linear-gradient(168deg,#7fb3e2,#6aa3d4);color:var(--pass-ink);margin:14px auto 20px}
 /* Igual que el logo del pase: glifo sin recuadro, en amarillo */
-.pass .mark{background:none;border:0;box-shadow:none;width:30px;height:30px}
-.pass .mark::before{background:var(--pass-accent);-webkit-mask-size:100%;mask-size:100%}
+.pass .mark{width:30px;height:30px}
+.pass .mark::before{background:var(--pass-accent)}
 .p-head{display:flex;align-items:center;gap:10px;padding:12px 14px 10px}
 .p-head .hfield{margin-left:auto}
-.p-flip{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.28);color:var(--pass-ink);font-size:11px;line-height:1;letter-spacing:1px;cursor:pointer;display:grid;place-items:center;padding:0 0 3px}
+.p-flip{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.28);color:var(--pass-ink);font-size:11px;line-height:1;letter-spacing:1px;cursor:pointer;display:grid;place-items:center;padding:0 0 3px;--ring:#fff}
 .p-flip:hover{background:rgba(255,255,255,.45)}
 .p-flip[aria-pressed="true"]{background:#fff;color:#12314f}
 .p-face{animation:face .22s ease}
 @keyframes face{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.p-face{animation:none}}
-.p-back{padding:4px 14px 10px;display:flex;flex-direction:column;gap:11px}
+.p-back{padding:4px 14px 14px;display:flex;flex-direction:column;gap:11px}
 .p-back .bf .l{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--pass-label)}
 .p-back .bf .v{font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
 .p-back .bf .v a{color:#fff;text-decoration:underline;text-underline-offset:2px}
@@ -147,27 +202,47 @@ body.cam-open{overflow:hidden}
 .bars{height:44px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 7px,#fff 7px 8px,#111 8px 9px,#fff 9px 13px);border-radius:3px}
 .p-bar .alt{margin-top:5px;font-size:12px;font-weight:600;color:#111;font-variant-numeric:tabular-nums}
 .p-bar .code{margin-top:3px;font-family:ui-monospace,Menlo,monospace;font-size:9px;color:#666;word-break:break-all}
-.p-back{padding-bottom:14px}
+#passFront{padding-bottom:14px}
 
-.cta{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font:inherit;font-size:16.5px;font-weight:700;padding:15px;border:0;border-radius:999px;color:var(--bg);cursor:pointer;
-  background:var(--ink);transition:transform .12s ease,filter .2s ease}
-.cta:hover:not(:disabled){filter:brightness(.92)}
-.cta:active:not(:disabled){transform:translateY(1px)}
-.cta:disabled{background:var(--panel-2);color:var(--ink-3);box-shadow:none;cursor:not-allowed;border:1px solid var(--line)}
-.cta:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.cta{width:100%;min-height:56px;font-size:17px}
+.cta:disabled{background:var(--surface-2);color:var(--muted);cursor:not-allowed}
 /* Silueta de tarjeta, para que el botón se lea como acción y no como texto */
-.cta-ico{width:20px;height:14px;border-radius:3px;border:1.5px solid currentColor;position:relative;flex:none;opacity:.95}
+.cta-ico{width:20px;height:14px;border-radius:3px;border:1.5px solid currentColor;position:relative;flex:none}
 .cta-ico::after{content:"";position:absolute;left:2px;right:2px;top:4px;height:1.5px;background:currentColor;opacity:.8}
-.cta:disabled .cta-ico{opacity:.6}
 /* Mientras arma el pase o busca el código, el icono de tarjeta se convierte en spinner */
 .cta.busy .cta-ico{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
 .cta.busy .cta-ico::after{display:none}
 @media (prefers-reduced-motion:reduce){.cta.busy .cta-ico{animation:none}}
-.fine{margin:10px 0 0;font-size:12.5px;color:var(--ink-3)}
-.privacy{max-width:560px;margin:0 auto;padding:0 18px 8px;color:var(--ink-2);font-size:13.5px}
-.privacy h2{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:8px}
-.privacy ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px}
+.fine{margin-top:12px;font-size:14px;color:var(--muted);text-wrap:pretty}
+
+/* ---- qué pasa con los datos: un título sobre el fondo y una baldosa por punto ---- */
+.privacy{margin-top:clamp(56px,9vw,112px);display:flex;flex-direction:column;gap:var(--gap)}
+.privacy h2{font-size:clamp(28px,1.2rem + 1.6vw,44px);margin-bottom:12px}
+.privacy ul{list-style:none;margin:0;padding:0;display:grid;gap:var(--gap)}
+.privacy li{background:var(--surface);border-radius:var(--radius);padding:var(--pad);color:var(--muted);font-size:15px;text-wrap:pretty}
 .privacy li b{color:var(--ink)}
-.privacy .fine{margin-top:10px}
-.privacy a{color:var(--accent)}
-.foot{max-width:560px;margin:0 auto;padding:0 18px 28px;font-size:12px;color:var(--ink-3);text-align:center}
+.repo{font-size:15px}
+/* La marca de GitHub delante del enlace al repositorio, como en el sitio del estudio. */
+.repo a::before{content:"\2060";padding-left:1em;margin-right:.4em;background:linear-gradient(currentColor,currentColor) left center/1em 1em no-repeat;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.55 0-.27-.01-1-.01-1.96-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.16 1.18a10.93 10.93 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.55 0-.27-.01-1-.01-1.96-3.2.69-3.87-1.54-3.87-1.54-.52-1.33-1.27-1.69-1.27-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.34.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.1-.12-.29-.51-1.46.11-3.05 0 0 .96-.31 3.16 1.18a10.93 10.93 0 0 1 5.76 0c2.2-1.49 3.16-1.18 3.16-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.84 1.18 3.1 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.66.8.55A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ---- pie: la última fila del tablero ---- */
+.foot{margin-top:clamp(40px,6vw,72px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--gap);font-size:14px}
+.foot .tile{display:flex;align-items:center;padding:14px}
+.foot p{color:var(--muted)}
+.foot a{gap:.5rem;font-weight:500;text-decoration:none;white-space:nowrap;transition:background-color .15s ease}
+.foot a:hover{background:color-mix(in srgb,var(--solid) 80%,var(--accent-fill));color:var(--solid-ink)}
+@media (max-width:520px){.foot{grid-template-columns:1fr}.foot a{min-height:56px;justify-content:space-between}}
+
+/* ---- pantalla ancha: los pasos a la izquierda, la vista previa quieta a la derecha ---- */
+@media (min-width:900px){
+  body{max-width:calc(1080px + 2*var(--edge))}
+  .top,.wrap{display:grid;grid-template-columns:minmax(0,1fr) 423px;align-items:start}
+  .top{align-items:stretch}
+  .top .tile{padding-inline:var(--pad)}
+  .notice{flex-direction:row;justify-content:flex-start;align-items:center;gap:.35em}
+  .wrap > .step{grid-column:1}
+  #step-pass{grid-column:2;grid-row:1/span 3;position:sticky;top:var(--edge)}
+  .privacy ul{grid-template-columns:1fr 1fr}
+}

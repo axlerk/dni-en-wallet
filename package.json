@@ -7,7 +7,7 @@
   "license": "MIT",
   "scripts": {
     "start": "wrangler dev",
-    "vendor": "node -e \"const fs=require('fs');fs.mkdirSync('public/vendor',{recursive:true});fs.copyFileSync('node_modules/@zxing/library/umd/index.min.js','public/vendor/zxing-library.min.js')\"",
+    "vendor": "node scripts/vendor.mjs",
     "postinstall": "npm run vendor",
     "assets": "node scripts/gen-pass-assets.mjs",
     "dev:worker": "wrangler dev",
@@ -22,6 +22,7 @@
     "@zxing/library": "^0.21.3"
   },
   "devDependencies": {
+    "@fontsource/onest": "^5.3.1",
     "wrangler": "^4.131.1"
   }
 }
