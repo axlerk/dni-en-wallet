@@ -671,7 +671,8 @@ import { PASS_ASSETS_B64 } from './pass-assets.js';
   /**
    * La vista previa se dibuja desde el mismo pass.json que después firma el servidor: los campos, las etiquetas,
    * los colores y el dorso salen de ahí. Así no se puede despegar de lo que muestra Wallet.
-   * Lo único que sigue siendo una aproximación es el dibujo del código de barras (Wallet lo genera él mismo).
+   * El QR es el de verdad (lo arma ZXing con el mismo mensaje); el PDF417 es un parecido, porque esa build de
+   * ZXing no trae codificador de PDF417 y Wallet lo genera él mismo.
    */
   function renderPreviewFields() {
     const pass = buildPassJson({ passTypeId: '', teamId: '', orgName: '' }, state.fields, 'preview');
@@ -700,9 +701,76 @@ import { PASS_ASSETS_B64 } from './pass-assets.js';
     }
 
     const code = pass.barcodes[0];
-    $('pv_raw').textContent = code.message;
     $('pv_altText').textContent = code.altText || '';
-    $('pv_codeFormat').textContent = code.format === 'PKBarcodeFormatPDF417' ? 'PDF417' : 'QR';
+    drawPreviewCode(code);
+    fitValues();
+  }
+
+  /**
+   * Wallet achica un valor que no entra en su columna y recién después lo corta con puntos suspensivos.
+   * El CSS no puede medir texto, así que el factor lo busca el script: 1, 0.9… hasta 0.6, que es lo que
+   * midió la captura real (un apellido doble quedó a ~6,6 pt contra los 11 pt de una fecha).
+   */
+  function fitValues() {
+    for (const v of document.querySelectorAll('#pv_fields .v')) {
+      for (const k of [1, 0.9, 0.8, 0.7, 0.6]) {
+        v.style.setProperty('--k', k);
+        if (v.scrollWidth <= v.clientWidth) break;
+      }
+    }
+  }
+
+  /** Matriz del QR real: los mismos módulos que va a dibujar cualquier lector de la norma, sin margen. */
+  function qrMatrix(text) {
+    const Z = window.ZXing;
+    if (!Z?.MultiFormatWriter) return null;
+    try {
+      const m = new Z.MultiFormatWriter().encode(text, Z.BarcodeFormat.QR_CODE, 1, 1, new Map([[Z.EncodeHintType.MARGIN, 0]]));
+      return { w: m.getWidth(), h: m.getHeight(), on: (x, y) => m.get(x, y) };
+    } catch { return null; }
+  }
+
+  /**
+   * Un PDF417 de utilería: los patrones de inicio y de fin son los de la norma y cada palabra tiene sus
+   * 17 módulos en 4 barras y 4 espacios, pero el contenido sale de un generador sembrado con el mensaje.
+   * No se puede leer; sirve para que la vista previa tenga la forma y la densidad del código real.
+   */
+  function pdf417Lookalike(text) {
+    let seed = 2166136261;
+    for (let i = 0; i < text.length; i++) seed = Math.imul(seed ^ text.charCodeAt(i), 16777619);
+    const rnd = () => { seed = Math.imul(seed ^ (seed >>> 15), 2246822507) + 0x9e3779b9 | 0; return ((seed ^ (seed >>> 13)) >>> 0) / 4294967296; };
+    const word = () => { // 8 anchos de 1 a 6 que suman 17
+      const ws = Array(8).fill(1);
+      for (let left = 9; left > 0;) { const i = Math.floor(rnd() * 8); if (ws[i] < 6) { ws[i]++; left--; } }
+      return ws;
+    };
+    const COLS = 7, rows = Math.max(8, Math.min(24, Math.round(text.length / 6)));
+    const START = [8, 1, 1, 1, 1, 1, 1, 3], STOP = [7, 1, 1, 3, 1, 1, 1, 2, 1];
+    const grid = [];
+    for (let r = 0; r < rows; r++) {
+      const line = [];
+      const widths = [START, ...Array.from({ length: COLS + 2 }, word), STOP];
+      for (const ws of widths) ws.forEach((n, i) => { for (let k = 0; k < n; k++) line.push(i % 2 === 0); });
+      grid.push(line);
+    }
+    return { w: grid[0].length, h: rows * 3, on: (x, y) => grid[Math.floor(y / 3)][x] }; // cada fila mide 3 módulos de alto
+  }
+
+  let drawnCode = '';
+  function drawPreviewCode(code) {
+    const isPdf = code.format === 'PKBarcodeFormatPDF417';
+    const key = code.format + '|' + code.message + '|' + Boolean(window.ZXing);
+    if (key === drawnCode) return;
+    drawnCode = key;
+    $('pv_bar').classList.toggle('pdf417', isPdf);
+    const m = (isPdf ? null : qrMatrix(code.message)) || pdf417Lookalike(code.message);
+    if (!isPdf && m.h !== m.w) $('pv_bar').classList.add('pdf417'); // sin ZXing no hay QR: queda el parecido
+    const c = $('pv_code'), s = 4; // 4 px por módulo; el CSS lo lleva al tamaño de la placa sin suavizar
+    c.width = m.w * s; c.height = m.h * s;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.fillStyle = '#000';
+    for (let y = 0; y < m.h; y++) for (let x = 0; x < m.w; x++) if (m.on(x, y)) ctx.fillRect(x * s, y * s, s, s);
   }
 
   function fillFieldRow(host, fields, cls) {
@@ -955,13 +1023,33 @@ import { PASS_ASSETS_B64 } from './pass-assets.js';
     wireGestures(which);
   }
   $('frontOnly').addEventListener('change', (e) => setFrontOnly(e.target.checked));
-  $('flipBtn').addEventListener('click', () => {
+  // La tarjeta cambia de ancho con la pantalla y con ella el lugar de cada valor: se vuelve a ajustar.
+  new ResizeObserver(fitValues).observe($('pass'));
+  // Dar vuelta el pase: la tarjeta gira hasta quedar de canto, ahí se cambia la cara, y termina el giro del otro lado.
+  // Las dos caras miden lo mismo: es una sola tarjeta que gira.
+  let flipping = false;
+  async function flipPass() {
+    if (flipping) return;
+    flipping = true;
+    const card = $('pass');
     const showBack = $('passBack').hidden;
-    $('passBack').hidden = !showBack;
-    $('passFront').hidden = showBack;
-    $('flipBtn').setAttribute('aria-pressed', String(showBack));
-    $('flipBtn').setAttribute('aria-label', showBack ? 'Ver el frente del pase' : 'Ver el dorso del pase');
-  });
+    const dir = showBack ? 1 : -1; // al volver gira para el otro lado, como una tarjeta de verdad
+    const turn = (from, to, easing) => card.animate(
+      [{ transform: `perspective(900px) rotateY(${from}deg)` }, { transform: `perspective(900px) rotateY(${to}deg)` }],
+      { duration: 170, easing }).finished;
+    const animate = !matchMedia('(prefers-reduced-motion: reduce)').matches && card.animate;
+    try {
+      if (animate) await turn(0, 90 * dir, 'ease-in');
+      $('passBack').hidden = !showBack;
+      $('passFront').hidden = showBack;
+      $('flipBtn').setAttribute('aria-pressed', String(showBack));
+      $('flipBtn').textContent = showBack ? 'Tocá la tarjeta para ver el frente' : 'Tocá la tarjeta para ver el dorso';
+      if (animate) await turn(-90 * dir, 0, 'ease-out');
+    } finally { flipping = false; }
+  }
+  $('flipBtn').addEventListener('click', flipPass);
+  // Tocar la tarjeta la da vuelta, salvo sobre un enlace del dorso.
+  $('pass').addEventListener('click', (e) => { if (!e.target.closest('a')) flipPass(); });
   // iOS ignora user-scalable en Safari, así que además frenamos el gesto de zoom de la página.
   // El pellizco dentro del marco de encuadre sigue funcionando: ese canvas maneja sus propios punteros.
   for (const type of ['gesturestart', 'gesturechange', 'gestureend']) {

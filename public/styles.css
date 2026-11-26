@@ -166,43 +166,67 @@ body.cam-open{overflow:hidden}
 .f .err,.f .note{font-size:13px;font-weight:400;line-height:1.3}
 .f .err{color:var(--bad)}
 
-/* ---- pass preview (storeCard style) ---- */
-/* Celeste de la bandera + logo en amarillo, igual que el pase firmado. Acá no rige el tablero: la tarjeta imita a Wallet,
-   con la tipografía del sistema y sus propias esquinas. */
-/* 375pt es el ancho real del pase: el tamaño @1x que Apple documenta para la strip, que va de borde a borde */
-.pass{--pass-bg:#74acdf;--pass-ink:#fff;--pass-label:#e2f0fa;--pass-accent:#f6b40e;--pass-ink-2:rgba(255,255,255,.72);
-  font-family:-apple-system,system-ui,sans-serif;line-height:1.5;
-  max-width:375px;border-radius:13px;overflow:hidden;background:radial-gradient(120% 80% at 85% -10%,rgba(255,255,255,.22),transparent 62%),linear-gradient(168deg,#7fb3e2,#6aa3d4);color:var(--pass-ink);margin:14px auto 20px}
+/* ---- vista previa del pase (storeCard) ---- */
+/* Acá no rige el tablero: la tarjeta imita a Wallet. Las medidas salen de una captura real del pase en Wallet
+   (2026-09-23, DNI de muestra 99.999.999): la tarjeta mide 320×446 pt y todo lo de adentro está en esas
+   unidades (--u = un punto), así que a cualquier ancho es la misma tarjeta, a escala.
+   Encabezado de 57 pt, strip de 123 pt, la fila de campos y el código anclado abajo a 12 pt del borde. */
+/* La tarjeta se da vuelta al tocarla (el giro lo hace el script). Debajo, un botón de texto lo dice y hace lo mismo:
+   lleva la flecha circular de "volver a sacar", que se espeja mientras se ve el dorso. */
+.p-flip{display:flex;align-items:center;gap:8px;margin:0 auto 14px;min-height:32px;padding:4px 10px;border:0;border-radius:var(--radius);background:none;color:var(--muted);font:inherit;font-size:14px;cursor:pointer}
+.p-flip::before{content:"";width:15px;height:15px;flex:none;background:currentColor;transition:transform .25s ease;
+  -webkit-mask:url(icons/retake.svg) center/contain no-repeat;mask:url(icons/retake.svg) center/contain no-repeat}
+.p-flip:hover{color:var(--ink)}
+.p-flip[aria-pressed="true"]::before{transform:scaleX(-1)}
+@media (prefers-reduced-motion:reduce){.p-flip::before{transition:none}}
+.pass{--pass-bg:#74acdf;--pass-ink:#fff;--pass-label:#e2f0fa;--pass-accent:#f6b40e;
+  container-type:inline-size;--u:calc(100cqw/320);
+  font-family:-apple-system,system-ui,"SF Pro Text","Helvetica Neue",sans-serif;
+  max-width:320px;border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;
+  background:linear-gradient(180deg,var(--pass-bg) 55%,color-mix(in srgb,var(--pass-bg) 91%,#000));color:var(--pass-ink);margin:4px auto 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.p-head{display:flex;align-items:flex-start;gap:calc(9*var(--u));height:calc(57*var(--u));padding:calc(11*var(--u)) calc(14*var(--u)) 0 calc(12*var(--u));flex:none}
 /* Igual que el logo del pase: glifo sin recuadro, en amarillo */
-.pass .mark{width:30px;height:30px}
+.pass .mark{width:calc(42*var(--u));height:calc(29.75*var(--u))}
 .pass .mark::before{background:var(--pass-accent)}
-.p-head{display:flex;align-items:center;gap:10px;padding:12px 14px 10px}
-.p-head .hfield{margin-left:auto}
-.p-flip{flex:none;width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.28);color:var(--pass-ink);font-size:11px;line-height:1;letter-spacing:1px;cursor:pointer;display:grid;place-items:center;padding:0 0 3px;--ring:#fff}
-.p-flip:hover{background:rgba(255,255,255,.45)}
-.p-flip[aria-pressed="true"]{background:#fff;color:#12314f}
-.p-face{animation:face .22s ease}
-@keyframes face{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.p-face{animation:none}}
-.p-back{padding:4px 14px 14px;display:flex;flex-direction:column;gap:11px}
-.p-back .bf .l{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--pass-label)}
-.p-back .bf .v{font-size:12.5px;line-height:1.4;overflow-wrap:anywhere}
+.p-logotext{font-size:calc(16*var(--u));font-weight:500;line-height:calc(29.75*var(--u));white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Wallet pone el primer campo del encabezado contra el borde derecho: en la captura SEXO, que es el primero
+   de pass.json, queda a la derecha de EJEMPLAR. */
+.p-header-fields{margin-left:auto;display:flex;flex-direction:row-reverse;gap:calc(15*var(--u))}
+.hfield{text-align:right}
+.hfield .l{font-size:calc(10.5*var(--u));font-weight:600;line-height:calc(12*var(--u));letter-spacing:.03em;text-transform:uppercase;color:var(--pass-label)}
+.hfield .v{font-size:calc(15*var(--u));line-height:calc(18*var(--u))}
+/* Las dos caras ocupan la misma celda, así que la tarjeta mide siempre lo que la más alta y no cambia de tamaño al
+   girar: como mínimo los 446 pt de Wallet, y más si el dorso tiene mucho texto. La cara oculta sigue ocupando su
+   lugar (visibility, no display), por eso acá no vale el [hidden] general. */
+.p-face{grid-area:2/1;min-width:0;min-height:calc(389*var(--u))}
+.pass .p-face[hidden]{display:block!important;visibility:hidden}
+.pass #passFront,.pass #passFront[hidden]{display:flex!important;flex-direction:column}
+/* Wallet no achica el strip al ancho del pase: lo muestra a su alto (123 pt) y recorta lo que sobra a los
+   costados. De los 375 pt de la imagen se ven los 320 del medio. */
+.p-strip{height:calc(123*var(--u));flex:none;display:flex;justify-content:center;overflow:hidden;background:var(--pass-bg)}
+.p-strip canvas{display:block;flex:none;height:100%;width:calc(375*var(--u))}
+.p-fields{padding:calc(7.5*var(--u)) calc(13.5*var(--u)) 0}
+.p-fields .row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+/* Con los cuatro campos del frente, los anchos de columna que midió la captura. */
+.p-fields .row:has(> :nth-child(4):last-child){grid-auto-flow:row;grid-template-columns:81fr 72fr 75fr 65fr}
+.fld{min-width:0;padding-right:calc(10*var(--u))}
+.fld:last-child{padding-right:0}
+.fld .l,.fld .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Las etiquetas de esta fila van en monoespaciada en Wallet; las del encabezado, no. */
+.fld .l{font:calc(10.5*var(--u))/calc(12*var(--u)) ui-monospace,"SF Mono",Menlo,monospace;text-transform:uppercase;color:var(--pass-label)}
+/* Un valor que no entra se achica (--k lo pone el script, hasta 0.6) y recién después se corta. */
+.fld .v{margin-top:calc(3*var(--u));font-size:calc(11*var(--u)*var(--k,1));line-height:calc(14*var(--u));font-variant-numeric:tabular-nums}
+/* El código: una placa blanca centrada, pegada abajo, con el número del DNI debajo del símbolo. */
+.p-bar{margin:auto auto calc(12*var(--u));width:calc(138*var(--u));flex:none;background:#fff;border-radius:calc(4*var(--u));padding:calc(8*var(--u)) calc(8*var(--u)) calc(4*var(--u));text-align:center;color:#000}
+.p-bar.pdf417{width:calc(292*var(--u))}
+.p-bar canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.p-bar .alt{font-size:calc(11.5*var(--u));line-height:calc(17*var(--u));min-height:calc(17*var(--u));font-variant-numeric:tabular-nums}
+/* El dorso es solo texto, en la misma tarjeta y en los mismos puntos que el frente. */
+.p-back{cursor:auto;padding:calc(2*var(--u)) calc(13.5*var(--u)) calc(14*var(--u));display:flex;flex-direction:column;gap:calc(8*var(--u))}
+.p-back .bf .l{font-size:calc(8.5*var(--u));line-height:calc(11*var(--u));letter-spacing:.06em;text-transform:uppercase;color:var(--pass-label)}
+.p-back .bf .v{font-size:calc(11.5*var(--u));line-height:1.35;overflow-wrap:anywhere}
 .p-back .bf .v a{color:#fff;text-decoration:underline;text-underline-offset:2px}
 .p-back .bf:first-child .v{color:var(--pass-accent)}
-.p-logo{display:flex;align-items:center;gap:9px}
-.p-logo .lg{font-size:11px;line-height:1.15}.p-logo .lg b{display:block;font-size:13px;letter-spacing:.02em}.p-logo .lg span{color:var(--pass-ink-2);font-size:10px}
-.p-header-fields{margin-left:auto;display:flex;gap:12px}
-.hfield{text-align:right}.hfield .l,.fld .l{font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--pass-label)}
-.hfield .v{font-size:15px;font-weight:700;font-family:ui-monospace,Menlo,monospace}
-.p-strip{background:var(--pass-bg)}.p-strip canvas{display:block;width:100%;height:auto;aspect-ratio:375/123}
-.p-fields{padding:11px 14px 4px}
-.p-fields .row{display:flex;gap:9px}
-.fld{min-width:0;flex:1}.fld .v{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-variant-numeric:tabular-nums}
-.p-bar{margin:8px 14px 0;background:#fff;border-radius:6px;padding:8px 10px 6px;text-align:center;color:#111}
-.bars{height:44px;background:repeating-linear-gradient(90deg,#111 0 2px,#fff 2px 4px,#111 4px 7px,#fff 7px 8px,#111 8px 9px,#fff 9px 13px);border-radius:3px}
-.p-bar .alt{margin-top:5px;font-size:12px;font-weight:600;color:#111;font-variant-numeric:tabular-nums}
-.p-bar .code{margin-top:3px;font-family:ui-monospace,Menlo,monospace;font-size:9px;color:#666;word-break:break-all}
-#passFront{padding-bottom:14px}
 
 .cta{width:100%;min-height:56px;font-size:17px}
 .cta:disabled{background:var(--surface-2);color:var(--muted);cursor:not-allowed}

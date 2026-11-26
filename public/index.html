@@ -113,18 +113,17 @@
 
       <div class="pass" id="pass">
         <div class="p-head">
-          <div class="p-logo"><span class="mark sm" aria-hidden="true"></span><div class="lg"><b id="pv_logoText">DNI</b><span>República Argentina</span></div></div>
+          <span class="mark" aria-hidden="true"></span>
+          <b class="p-logotext" id="pv_logoText">DNI</b>
           <div class="p-header-fields" id="pv_header"></div>
-          <button type="button" class="p-flip" id="flipBtn" aria-pressed="false" aria-label="Ver el dorso del pase" title="Dorso del pase">•••</button>
         </div>
 
         <div class="p-face" id="passFront">
           <div class="p-strip"><canvas id="stripCanvas" width="1125" height="369" aria-label="Foto del DNI en el pase"></canvas></div>
           <div class="p-fields"><div class="row" id="pv_fields"></div></div>
-          <div class="p-bar">
-            <div class="bars" aria-hidden="true"></div>
+          <div class="p-bar" id="pv_bar">
+            <canvas id="pv_code" width="1" height="1" aria-hidden="true"></canvas>
             <div class="alt" id="pv_altText"></div>
-            <div class="code"><span id="pv_codeFormat">PDF417</span> · <span id="pv_raw">—</span></div>
           </div>
         </div>
 
@@ -133,6 +132,8 @@
           <div class="p-back" id="pv_back"></div>
         </div>
       </div>
+      <!-- La tarjeta se da vuelta al tocarla; este botón dice eso mismo y es el camino para el teclado y el lector de pantalla -->
+      <button type="button" class="p-flip" id="flipBtn" aria-pressed="false">Tocá la tarjeta para ver el dorso</button>
 
       <button class="cta" id="addBtn" type="button" disabled aria-live="polite"><span class="cta-ico" aria-hidden="true"></span><span id="addBtnText">Agregar a Apple Wallet</span></button>
       <p class="fine">Para firmar el pase, los datos del documento viajan al servidor; la foto no. No se guarda nada. Si estás en modo pantalla de inicio y no aparece la hoja de Wallet, abrí esta página en Safari.</p>
