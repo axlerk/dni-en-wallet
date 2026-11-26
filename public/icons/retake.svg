@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round">
-  <path d="M34 20a14 14 0 1 1-4.1-9.9"/>
-  <path d="M35.4 4.6v8.8h-8.8" stroke-linejoin="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -0.5 26 26" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <!-- El arco termina con un tramo recto hasta el vértice de la punta: antes quedaba suelto, a unos píxeles de la flecha. -->
+  <path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/>
+  <path d="M23 4v6h-6"/>
 </svg>
