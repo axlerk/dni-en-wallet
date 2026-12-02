@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Favicon: el mismo dibujo que icon.svg, con las esquinas redondeadas porque la pestaña no las recorta. -->
+  <clipPath id="c"><rect width="512" height="512" rx="112"/></clipPath>
+  <g clip-path="url(#c)">
+    <rect width="512" height="512" fill="#74acdf"/>
+    <rect y="150" width="512" height="600" rx="64" fill="#fff"/>
+    <circle cx="256" cy="330" r="96" fill="#f6b40e"/>
+    <rect y="330" width="512" height="600" rx="64" fill="#74acdf"/>
+  </g>
+</svg>

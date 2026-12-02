@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icono de la app: tres pases apilados como en Wallet, con los colores de la bandera, y el sol asomando detrás del de adelante. Sin márgenes: el sistema recorta las esquinas. De acá salen los PNG. -->
+  <rect width="512" height="512" fill="#74acdf"/>
+  <rect y="150" width="512" height="600" rx="64" fill="#fff"/>
+  <circle cx="256" cy="330" r="96" fill="#f6b40e"/>
+  <rect y="330" width="512" height="600" rx="64" fill="#74acdf"/>
+</svg>
