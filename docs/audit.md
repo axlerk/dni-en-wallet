@@ -229,7 +229,7 @@ a reconstruction. Not checked: Safari on iOS, a real scan, the Wallet sheet.
 **Rendering.** 320, 375 and 1280 px, light and dark, empty and filled: `scrollWidth` equals the viewport at
 each width; no console errors under the CSP from `_headers`. Text contrast, computed (WCAG ratio): status text
 on `--surface-2` light 5.5 / 5.7 / 5.3 (good / warn / bad), dark 8.2 / 8.1 / 6.8; white on the accent fill 8.2
-light, 6.3 dark; the notice: white on `--dni` `#24497f` in both themes, 9.0 (since 2026-12-02, the product colour shared with onegoodman.studio); the disabled action 4.8 light, 6.4 dark. Keyboard
+light, 6.3 dark; the notice: `#0b0c0e` on `--dni` `#74acdf` (the flag and pass celeste, shared with onegoodman.studio since 2026-12-02) in both themes, 8.1; the disabled action 4.8 light, 6.4 dark. Keyboard
 focus order was not walked.
 
 **First load.** Three font files are new: Onest latin 400, 500 and 700, 14,748 + 15,348 + 15,488 = 45,584 B
