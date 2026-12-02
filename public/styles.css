@@ -59,11 +59,8 @@ a:hover .arrow{transform:translateX(4px)}
 .brand{align-items:center;gap:10px}
 .brand h1{font-size:17px;letter-spacing:-.02em;white-space:nowrap}
 .notice{flex-direction:column;justify-content:center;font-size:14px;line-height:1.25}
-/* El icono es un SVG (icons/mark.svg) usado como máscara: una sola fuente para la página y para los PNG del teléfono,
-   y el color lo pone el CSS, así el mismo glifo sirve arriba y en el pase. */
-.mark{width:26px;height:26px;flex:none;position:relative}
-.mark::before{content:"";position:absolute;inset:0;background:currentColor;
-  -webkit-mask:url(icons/mark.svg) center/100% no-repeat;mask:url(icons/mark.svg) center/100% no-repeat}
+/* El ícono de la app (icons/favicon.svg), el mismo de la pestaña y del teléfono. */
+.brand-logo{width:30px;height:30px;flex:none;display:block}
 
 /* En un teléfono angosto el aviso no entra al lado de la marca: baja a su propia fila. */
 @media (max-width:350px){.top{grid-template-columns:1fr;grid-auto-rows:auto}.top .tile{min-height:48px}.notice{flex-direction:row;justify-content:flex-start;align-items:center;gap:.35em}}
@@ -185,9 +182,9 @@ body.cam-open{overflow:hidden}
   max-width:320px;border-radius:12px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;
   background:linear-gradient(180deg,var(--pass-bg) 55%,color-mix(in srgb,var(--pass-bg) 91%,#000));color:var(--pass-ink);margin:4px auto 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .p-head{display:flex;align-items:flex-start;gap:calc(9*var(--u));height:calc(57*var(--u));padding:calc(11*var(--u)) calc(14*var(--u)) 0 calc(12*var(--u));flex:none}
-/* Igual que el logo del pase: glifo sin recuadro, en amarillo */
-.pass .mark{width:calc(42*var(--u));height:calc(29.75*var(--u))}
-.pass .mark::before{background:var(--pass-accent)}
+/* El logo del pase (icons/pass-logo.svg, el mismo dibujo que server/assets/logo*.png): el ícono con anillo blanco.
+   En el PNG lleva 5 px de margen a la izquierda a @3x, de ahí el corrimiento. */
+.p-logo{width:calc(29.75*var(--u));height:calc(29.75*var(--u));margin-left:calc(1.5*var(--u));flex:none;display:block}
 .p-logotext{font-size:calc(16*var(--u));font-weight:500;line-height:calc(29.75*var(--u));white-space:nowrap;font-variant-numeric:tabular-nums}
 /* Wallet pone el primer campo del encabezado contra el borde derecho: en la captura SEXO, que es el primero
    de pass.json, queda a la derecha de EJEMPLAR. */

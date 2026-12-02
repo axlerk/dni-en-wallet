@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Logo del pase: el ícono de la app (icon.svg) con un anillo blanco, para que no se pierda sobre el celeste del pase, que es el mismo de su fondo. De acá salen server/assets/logo*.png y la vista previa lo muestra tal cual. -->
+  <clipPath id="c"><rect x="4.5" y="4.5" width="91" height="91" rx="18"/></clipPath>
+  <rect width="100" height="100" rx="22.5" fill="#fff"/>
+  <g clip-path="url(#c)">
+    <svg x="4.5" y="4.5" width="91" height="91" viewBox="0 0 512 512">
+      <rect width="512" height="512" fill="#74acdf"/>
+      <rect y="150" width="512" height="600" rx="64" fill="#fff"/>
+      <circle cx="256" cy="330" r="96" fill="#f6b40e"/>
+      <rect y="330" width="512" height="600" rx="64" fill="#74acdf"/>
+    </svg>
+  </g>
+</svg>

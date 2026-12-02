@@ -1,9 +1,9 @@
 /* Service worker mínimo: cachea el shell para que la app abra sin red.
  * Estrategia network-first: con red siempre se sirve la versión nueva (y se actualiza el cache); sin red, el cache.
  * NUNCA cachea /api/ — el pase se firma siempre en vivo. */
-const CACHE = 'dni-wallet-v6';
+const CACHE = 'dni-wallet-v7';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'pass-json.js', 'pkpass-build.js', 'pass-assets.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png',
-  'icons/favicon.svg', 'icons/mark.svg', 'icons/camera.svg', 'icons/retake.svg', 'vendor/zxing-library.min.js',
+  'icons/favicon.svg', 'icons/pass-logo.svg', 'icons/camera.svg', 'icons/retake.svg', 'vendor/zxing-library.min.js',
   'vendor/onest-latin-400.woff2', 'vendor/onest-latin-500.woff2', 'vendor/onest-latin-700.woff2'];
 
 self.addEventListener('install', (e) => {

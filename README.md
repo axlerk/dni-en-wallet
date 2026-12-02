@@ -52,7 +52,7 @@ public/                 la PWA entera, y lo que también usa el servidor:
   pass-json.js          arma pass.json — una sola fuente para el pase y la vista previa
   pkpass-build.js       zip, manifest y hashes — corre igual en el navegador y en Node
   pass-assets.js        iconos del pase en base64 (generado por `npm run assets`)
-  icons/                icon.svg es el icono de la app (de ahí salen los PNG; favicon.svg es el mismo dibujo con esquinas redondeadas); mark.svg es el glifo del DNI que la página pinta como máscara CSS
+  icons/                icon.svg es el icono de la app (de ahí salen los PNG; favicon.svg es el mismo dibujo con esquinas redondeadas); favicon.svg también va en la cabecera; pass-logo.svg es el mismo ícono con anillo blanco, el logo del pase (server/assets/logo*.png)
   vendor/               ZXing y la tipografía Onest, copiados por `npm run vendor` (no entra en git)
 server/pkpass.mjs       firma PKCS#7 sobre WebCrypto, sin dependencias
 worker/index.mjs        Cloudflare Worker: /api/sign y /api/health
