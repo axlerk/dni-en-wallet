@@ -11,7 +11,7 @@
   --ink:#0b0c0e; --muted:#545b67;
   --solid:#0b0c0e; --solid-ink:#f4f5f7;
   --accent:#1f2de6; --accent-fill:#1f2de6; --accent-ink:#fff;
-  --dni:#5070b0; --dni-ink:#fff;
+  --dni:#24497f; --dni-ink:#fff;
   --good:#0b5f33; --warn:#7a4200; --bad:#a51c16;
   --font:Onest,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
@@ -22,7 +22,7 @@
   --ink:#eef0f3; --muted:#a0a7b3;
   --solid:#2b2f37; --solid-ink:#f4f5f7;
   --accent:#8b94ff; --accent-fill:#3a46f0;
-  --dni:#4d6aa6; --dni-ink:#fff;
+  --dni:#24497f; --dni-ink:#fff;
   --good:#6fd08c; --warn:#e9b25c; --bad:#ff8a80;
 }}
 @media (max-width:760px){:root{--gap:6px}}
